@@ -38,7 +38,7 @@
  * @return string
  */
 
-  function smarty_function_pager($params, &$smarty){
+  function smarty_function_pager($params, $smarty){
       /*
       @param    array     $page            - associative array containing next four items:
                 int       'pos'            - number of first item on a page

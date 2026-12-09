@@ -23,7 +23,7 @@
  * @return string
  */
 
-function smarty_function_setvar($params, &$smarty)
+function smarty_function_setvar($params, $smarty)
 {
     $smarty->assign($params);
 }

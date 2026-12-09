@@ -20,7 +20,7 @@
  * @param Smarty
  * @return string|null
  */
-function smarty_function_json_encode($params, &$smarty){
+function smarty_function_json_encode($params, $smarty){
 
     if (!in_array('obj', array_keys($params))) {
 		trigger_error("json_encode: missing 'obj' parameter");

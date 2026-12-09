@@ -14,11 +14,64 @@ The directories:
 serweb_frmwrk/pages/styles
 serweb_frmwrk/pages/js
 
-should be accessible from the web as paths: 
+should be accessible from the web as paths:
 
 $config->js_src_path."/core"
 $config->style_src_path."/core"
 
 This could be achieved either by create symlinks inside $config->js_src_path and
 $config->js_src_path directories or by configuring Aliases in apache.
- 
+
+
+Smarty template engine
+-----------------------
+
+The framework supports both Smarty 4.x and Smarty 5.x (see the "smarty/smarty"
+constraint in composer.json). Which one actually gets installed is decided by
+composer.lock - running "composer update smarty/smarty" picks the newest
+version the constraint allows. Smarty_Serweb (functions/smarty_serweb.php)
+adapts to whichever one is present; applications do not need to do anything
+differently for either version, except for the native-function modifiers
+described below.
+
+Custom Smarty plugins:
+
+  - Framework-level plugins live in functions/smarty_plugins/ and are always
+    loaded automatically.
+  - Application-level plugins: set $_SERWEB["smartypluginsdir"] (in your
+    set_dirs.php) to a directory of your own plugin files, using Smarty's
+    usual naming convention "<type>.<name>.php" (currently "function" and
+    "modifier" types are supported), defining a "smarty_<type>_<name>"
+    function, e.g. "modifier.foo.php" defining "smarty_modifier_foo". They
+    are picked up the same way as the framework's own plugins, on both
+    Smarty versions.
+  - A plugin function's second parameter (traditionally "&$smarty", passed
+    by reference) must now be a plain "$smarty" (no "&") - plugins are
+    invoked dynamically, which does not support by-reference parameters.
+
+Native PHP functions used directly as template modifiers (e.g.
+{$var|json_encode}, {$var|nl2br}) are not registered as Smarty plugins by
+default:
+
+  - On Smarty 4.x this still works via Smarty's own (deprecated) fallback,
+    but logs an E_USER_DEPRECATED notice on every single use.
+  - On Smarty 5.x it does not work at all unless registered - EXCEPT that,
+    as a last resort, the framework also registers an extension that allows
+    any valid PHP callable to be used as a modifier, same as the old
+    behaviour, so existing templates do not immediately break after
+    switching to Smarty 5.
+
+  To avoid the deprecation noise on Smarty 4.x, and to be explicit about
+  what your templates actually rely on, list every native function your
+  application's templates use as a modifier in
+  $_SERWEB["smarty_native_modifiers"] (array of function names), set
+  alongside smartypluginsdir in your set_dirs.php, e.g.:
+
+      $_SERWEB["smarty_native_modifiers"] = array("json_encode", "nl2br");
+
+  Native functions that take a parameter by reference (reset(), prev(),
+  next(), end(), ...) do not work correctly as modifiers on Smarty 5 no
+  matter how they are registered - do not use them as modifiers in
+  templates meant to run on Smarty 5, rewrite the template logic instead
+  (e.g. use array indexing instead of {$array|reset}).
+

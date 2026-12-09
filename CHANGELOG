@@ -1,4 +1,5 @@
-* replace the vendored Smarty 3.1.33 with the smarty/smarty ^4.6 composer package (adds PHP 8.5/8.6 support); custom smarty_plugins now use trigger_error() instead of the removed $smarty->trigger_error() method
+* replace the vendored Smarty 3.1.33 with the smarty/smarty composer package (adds PHP 8.5/8.6 support); custom smarty_plugins now use trigger_error() instead of the removed $smarty->trigger_error() method
+* support running on either Smarty 4.x or Smarty 5.x (composer.json now allows "^4.6 || ^5.0", currently locked to 5.x) — Smarty_Serweb resolves the right base class at runtime, custom plugins are registered explicitly via registerPlugin() instead of directory scanning, and a Smarty 5 extension restores the old "any native PHP function usable as a modifier" behavior for anything not explicitly registered. Consuming applications can list extra native-function modifiers to register via $_SERWEB["smarty_native_modifiers"]
 * explicitly enable session.use_strict_mode (upcoming PHP 8.6 default) instead of relying on the php.ini default
 * fix transaction_rollback() to execute SQL ROLLBACK only once even when called from nested transaction context
 * growable-forms: on_add_mod_url handler function could cancel the add action if return empty value

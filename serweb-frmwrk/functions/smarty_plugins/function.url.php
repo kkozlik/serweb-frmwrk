@@ -25,7 +25,7 @@
  * @return string
  */
 
-function smarty_function_url($params, &$smarty)
+function smarty_function_url($params, $smarty)
 {
 
     extract($params);

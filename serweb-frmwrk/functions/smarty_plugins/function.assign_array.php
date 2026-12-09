@@ -17,7 +17,7 @@
  *           {assign_array var="foo" values="bar1;bar2;bar3" delimiter=";"}
  * -------------------------------------------------------------
  */
-function smarty_function_assign_array($params, &$smarty)
+function smarty_function_assign_array($params, $smarty)
 {
     extract($params);
 
