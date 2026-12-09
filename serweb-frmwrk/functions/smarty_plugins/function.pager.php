@@ -79,7 +79,7 @@
     $minVars = array('pos', 'items', 'limit', 'url');
     foreach($minVars as $tmp)  {
         if (!isset($params['page'][$tmp])) {
-            $smarty->trigger_error('plugin "pager": missing or empty parameter: page["'.$tmp.'"]');
+            trigger_error('plugin "pager": missing or empty parameter: page["'.$tmp.'"]');
         }
     }
 

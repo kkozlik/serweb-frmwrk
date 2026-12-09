@@ -41,7 +41,7 @@ function smarty_function_html_tabs($params, &$smarty){
     extract($params);
 	
     if (empty($tabs)) {
-        $smarty->trigger_error("html_tabs: missing 'tabs' parameter", E_USER_NOTICE);
+        trigger_error("html_tabs: missing 'tabs' parameter", E_USER_NOTICE);
         return;
     }
 	

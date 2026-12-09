@@ -1,3 +1,5 @@
+* replace the vendored Smarty 3.1.33 with the smarty/smarty ^4.6 composer package (adds PHP 8.5/8.6 support); custom smarty_plugins now use trigger_error() instead of the removed $smarty->trigger_error() method
+* explicitly enable session.use_strict_mode (upcoming PHP 8.6 default) instead of relying on the php.ini default
 * fix transaction_rollback() to execute SQL ROLLBACK only once even when called from nested transaction context
 * growable-forms: on_add_mod_url handler function could cancel the add action if return empty value
 * growable-forms: add_link does not have to be enclosed in div or span

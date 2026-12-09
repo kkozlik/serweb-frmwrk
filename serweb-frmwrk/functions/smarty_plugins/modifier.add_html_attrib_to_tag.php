@@ -38,7 +38,7 @@ function smarty_modifier_add_html_attrib_to_tag($string, $attribs, $from_beginni
 		/* put attribs before last '>' - for simple tags as <input ... > is*/
 		$pos = strrpos($string, ">");
 		/* if string isn't html tag, return it unchanged */
-		if ($pos === 'false') return $string;
+		if ($pos === false) return $string;
 
 		$str1 = substr($string, 0, $pos);
 		$str2 = substr($string, $pos);

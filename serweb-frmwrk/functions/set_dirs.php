@@ -21,7 +21,6 @@ $_SERWEB["coreconfigdir"] =     $dir."/config/";
 $_SERWEB["corelangdir"] =       $dir."/lang/";
 $_SERWEB["coremodulesdir"] =    $dir."/modules/";
 $_SERWEB["coretemplatesdir"] =  $dir."/templates/";
-$_SERWEB["smartydir"] =         $dir."/smarty/";
 $_SERWEB["phplibdir"] =         $dir."/phplib/";
 
 // default paths to application directories

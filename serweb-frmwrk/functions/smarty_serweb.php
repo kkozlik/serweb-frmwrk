@@ -8,14 +8,6 @@
  */
 
 /**
- *  include the smarty engine
- */
-global $_SERWEB;
-define ('SMARTY_DIR', $_SERWEB["smartydir"]);
-require($_SERWEB["smartydir"].'Smarty.class.php');
-
-
-/**
  * Smarty template engine customized for serweb
  *
  * @package    serweb
@@ -46,7 +38,7 @@ class Smarty_Serweb extends Smarty {
             $this->plugins_dir[] = $_SERWEB["smartypluginsdir"];
         }
         $this->plugins_dir[] = $_SERWEB["corefunctionsdir"]."smarty_plugins/";
-        $this->plugins_dir[] = $_SERWEB["smartydir"]."plugins/";
+        $this->plugins_dir[] = SMARTY_PLUGINS_DIR;
 
         if (!empty($config->smarty_compile_dir)){
             RecursiveMkdir($config->smarty_compile_dir);

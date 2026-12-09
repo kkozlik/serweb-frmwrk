@@ -26,12 +26,12 @@ function smarty_function_assign_array($params, &$smarty)
   }
 
     if (empty($var)) {
-        $smarty->trigger_error("assign_array: missing 'var' parameter");
+        trigger_error("assign_array: missing 'var' parameter");
         return;
     }
 
     if (!in_array('values', array_keys($params))) {
-        $smarty->trigger_error("assign_array: missing 'values' parameter");
+        trigger_error("assign_array: missing 'values' parameter");
         return;
     }
 
