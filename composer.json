@@ -1,6 +1,7 @@
 {
     "require": {
         "pear/log": "^1.14",
-        "smarty/smarty": "^4.6 || ^5.0"
+        "smarty/smarty": "^4.6 || ^5.0",
+        "pear/pear-core-minimal": "^1.10"
     }
 }
