@@ -171,6 +171,7 @@ class Session {
         && $this->fallback_mode=="cookie")  {
       ini_set ("session.use_only_cookie","1");
     }
+    ini_set ("session.use_strict_mode","1");
 
     $this->set_tokenname();
     $this->put_headers();

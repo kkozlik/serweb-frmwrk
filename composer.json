@@ -1,5 +1,6 @@
 {
     "require": {
-        "pear/log": "^1.14"
+        "pear/log": "^1.14",
+        "smarty/smarty": "^4.6 || ^5.0"
     }
 }

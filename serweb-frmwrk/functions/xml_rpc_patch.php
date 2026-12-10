@@ -341,7 +341,6 @@ class XML_RPC_Client_curl extends XML_RPC_Client
                               . $server . ':' . $port
                               . ' failed. ' . $this->errstr,
                               XML_RPC_ERROR_CONNECTION_FAILED);
-            curl_close($ch);
             /*
              * Just raising the error without returning it is strange,
              * but keep it here for backwards compatibility.
@@ -363,12 +362,8 @@ class XML_RPC_Client_curl extends XML_RPC_Client
 								')';
 
                 $this->raiseError($this->errstr, $this->errno);
-                curl_close($ch);
                 return 0;
         }
-
-        /* close CURL session */
-        curl_close($ch);
 
         /*
          *  Fake HTTP header for $msg->parseResponse method

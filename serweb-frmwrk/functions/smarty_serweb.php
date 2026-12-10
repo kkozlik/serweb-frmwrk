@@ -8,20 +8,28 @@
  */
 
 /**
- *  include the smarty engine
+ *  Smarty 4.x (global Smarty class) and Smarty 5.x (namespaced \Smarty\Smarty)
+ *  are both supported; resolve whichever is installed to a common alias.
+ *  See ../../.ide-stubs/smarty_serweb_base_smarty.stub.php for an IDE-only
+ *  stub that lets static analysis tools (e.g. Intelephense) resolve this
+ *  alias, which they cannot follow at runtime.
  */
-global $_SERWEB;
-define ('SMARTY_DIR', $_SERWEB["smartydir"]);
-require($_SERWEB["smartydir"].'Smarty.class.php');
-
+if (!class_exists('Smarty_Serweb_Base_Smarty', false)) {
+    class_alias(class_exists('\Smarty\Smarty') ? '\Smarty\Smarty' : 'Smarty', 'Smarty_Serweb_Base_Smarty');
+}
 
 /**
  * Smarty template engine customized for serweb
  *
+ * Works with both Smarty 4.x and Smarty 5.x (see composer.json); which one
+ * is actually installed is decided by composer.lock, not by this class.
+ * See INSTALL.txt ("Smarty template engine" section) for what applications
+ * built on top of the framework need to set up or be aware of.
+ *
  * @package    serweb
  * @subpackage framework
  */
-class Smarty_Serweb extends Smarty {
+class Smarty_Serweb extends Smarty_Serweb_Base_Smarty {
 
     public function __construct() {
         global $config, $_SERWEB;
@@ -34,28 +42,79 @@ class Smarty_Serweb extends Smarty {
         parent::__construct();
 
         //set smarty directories
-        $this->template_dir = array($_SERWEB["templatesdir"]);
+        $template_dir = array($_SERWEB["templatesdir"]);
         if ($_SERWEB["templatesdir"] != $_SERWEB["coretemplatesdir"]){
-            $this->template_dir[] = $_SERWEB["coretemplatesdir"];
+            $template_dir[] = $_SERWEB["coretemplatesdir"];
         }
-        $this->config_dir =   $_SERWEB["templatesdir"].'configs/';
-        $this->cache_dir =    $_SERWEB["templatesdir"].'cache/';
-
-        $this->plugins_dir = array();
-        if (!empty($_SERWEB["smartypluginsdir"])){
-            $this->plugins_dir[] = $_SERWEB["smartypluginsdir"];
-        }
-        $this->plugins_dir[] = $_SERWEB["corefunctionsdir"]."smarty_plugins/";
-        $this->plugins_dir[] = $_SERWEB["smartydir"]."plugins/";
+        $this->setTemplateDir($template_dir);
+        $this->setConfigDir($_SERWEB["templatesdir"].'configs/');
 
         if (!empty($config->smarty_compile_dir)){
             RecursiveMkdir($config->smarty_compile_dir);
-            $this->compile_dir =  $config->smarty_compile_dir;
+            $this->setCompileDir($config->smarty_compile_dir);
         }
         else{
-            $this->compile_dir =  $_SERWEB["templatesdir"].'templates_c/';
+            $this->setCompileDir($_SERWEB["templatesdir"].'templates_c/');
         }
 
+        // Smarty 5 no longer resolves its own bundled plugins (modifiers,
+        // functions, ...) via plugins_dir, only Smarty 4 still needs this.
+        if (!class_exists('\Smarty\Smarty')) {
+            $this->plugins_dir = array(SMARTY_PLUGINS_DIR);
+        }
+
+        // custom plugins are registered explicitly below instead of relying
+        // on directory scanning, which Smarty 5 dropped
+        $this->_registerPluginsFromDir($_SERWEB["corefunctionsdir"]."smarty_plugins/");
+        if (!empty($_SERWEB["smartypluginsdir"])){
+            $this->_registerPluginsFromDir($_SERWEB["smartypluginsdir"]);
+        }
+
+        // native PHP functions used directly as modifiers in templates
+        // (e.g. {$var|json_encode}) have to be registered explicitly too
+        if (!empty($_SERWEB["smarty_native_modifiers"])){
+            foreach ($_SERWEB["smarty_native_modifiers"] as $function_name){
+                $this->registerPlugin('modifier', $function_name, $function_name);
+            }
+        }
+
+        // fallback for any native PHP function used as a modifier without
+        // being explicitly registered above; Smarty 4 already allows this
+        // natively (with a deprecation notice), Smarty 5 needs the
+        // extension mechanism to restore the same behavior
+        if (class_exists('\Smarty\Extension\Base')) {
+            $this->addExtension(new class extends \Smarty\Extension\Base {
+                public function getModifierCallback(string $modifierName) {
+                    return is_callable($modifierName) ? $modifierName : null;
+                }
+            });
+        }
+    }
+
+    /**
+     *  Register all plugins found in a directory, replacing Smarty's own
+     *  (Smarty 5 dropped) directory-scanning plugin discovery.
+     *
+     *  Plugin files must follow Smarty's naming convention:
+     *  "<type>.<name>.php" defining a "smarty_<type>_<name>" function,
+     *  e.g. "modifier.my_date_format.php" / "smarty_modifier_my_date_format".
+     *
+     *  @param string $dir directory to scan for plugin files
+     */
+    private function _registerPluginsFromDir($dir){
+        foreach (glob(rtrim($dir, '/\\').'/*.php') as $file){
+            if (!preg_match('/^(function|modifier)\.([a-zA-Z0-9_]+)\.php$/', basename($file), $matches)){
+                continue;
+            }
+            list(, $type, $name) = $matches;
+
+            if (isset($this->registered_plugins[$type][$name])){
+                continue;
+            }
+
+            require_once($file);
+            $this->registerPlugin($type, $name, "smarty_{$type}_{$name}");
+        }
     }
 
 

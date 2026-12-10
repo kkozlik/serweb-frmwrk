@@ -38,7 +38,7 @@
  * @return string
  */
 
-  function smarty_function_pager($params, &$smarty){
+  function smarty_function_pager($params, $smarty){
       /*
       @param    array     $page            - associative array containing next four items:
                 int       'pos'            - number of first item on a page
@@ -79,7 +79,7 @@
     $minVars = array('pos', 'items', 'limit', 'url');
     foreach($minVars as $tmp)  {
         if (!isset($params['page'][$tmp])) {
-            $smarty->trigger_error('plugin "pager": missing or empty parameter: page["'.$tmp.'"]');
+            trigger_error('plugin "pager": missing or empty parameter: page["'.$tmp.'"]');
         }
     }
 

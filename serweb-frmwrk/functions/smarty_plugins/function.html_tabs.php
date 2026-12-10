@@ -29,7 +29,7 @@
  * @param Smarty
  * @return string
  */
-function smarty_function_html_tabs($params, &$smarty){
+function smarty_function_html_tabs($params, $smarty){
 	global $controler, $_SERVER;
     
     $path = '';
@@ -41,7 +41,7 @@ function smarty_function_html_tabs($params, &$smarty){
     extract($params);
 	
     if (empty($tabs)) {
-        $smarty->trigger_error("html_tabs: missing 'tabs' parameter", E_USER_NOTICE);
+        trigger_error("html_tabs: missing 'tabs' parameter", E_USER_NOTICE);
         return;
     }
 	
