@@ -10,6 +10,9 @@
 /**
  *  Smarty 4.x (global Smarty class) and Smarty 5.x (namespaced \Smarty\Smarty)
  *  are both supported; resolve whichever is installed to a common alias.
+ *  See ../../.ide-stubs/smarty_serweb_base_smarty.stub.php for an IDE-only
+ *  stub that lets static analysis tools (e.g. Intelephense) resolve this
+ *  alias, which they cannot follow at runtime.
  */
 if (!class_exists('Smarty_Serweb_Base_Smarty', false)) {
     class_alias(class_exists('\Smarty\Smarty') ? '\Smarty\Smarty' : 'Smarty', 'Smarty_Serweb_Base_Smarty');
